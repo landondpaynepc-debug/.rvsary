@@ -35,11 +35,11 @@ function moderationOptions(message, command, args) {
 
 export function informationPayload(client) {
   const icon = client.user?.displayAvatarURL({ extension: 'png', size: 128 });
-  const embed = new EmbedBuilder().setColor(0x596bff)
-    .setAuthor({ name: '.revisionary  •  COMMUNITY UPDATE', ...(icon ? { iconURL: icon } : {}) })
-    .setTitle('INFORMATION')
+  const embed = new EmbedBuilder().setColor(0xd4ad65)
+    .setAuthor({ name: '.REVISIONARY  /  COMMUNITY INFORMATION DESK', ...(icon ? { iconURL: icon } : {}) })
+    .setTitle('Information')
     .setDescription([
-      'We are pleased to announce that the server is officially returning.',
+      '**We are pleased to announce that the server is officially returning.**',
       '',
       'After a period of temporary inactivity, we have taken the time to carefully restructure and improve multiple aspects of the community. This return is not simply a reactivation — it is a deliberate upgrade focused on stability, organization, and long-term quality.',
       '',
@@ -48,9 +48,12 @@ export function informationPayload(client) {
       'Moving forward, you can expect a more consistent presence, higher standards of communication, and a renewed commitment to maintaining a structured and respectful community. Updates will continue to be rolled out thoughtfully, with quality taking precedence over rushed changes.',
       '',
       'We appreciate the patience of those who have remained with us during this transition. Your continued support is valued, and we look forward to rebuilding stronger together.',
+      '',
+      '━━━━━━━━━━━━━━━━━━━━━━━━━━━━',
+      '*Welcome back.*',
+      '*The next chapter begins now.*',
     ].join('\\n'))
-    .addFields({ name: '\u200b', value: '*Welcome back.*\\n*The next chapter begins now.*' })
-    .setFooter({ text: 'THE .REVISIONARY TEAM' })
+    .setFooter({ text: 'THE .REVISIONARY TEAM', ...(icon ? { iconURL: icon } : {}) })
     .setTimestamp();
   return { embeds: [embed], allowedMentions: { parse: [] } };
 }
