@@ -1,7 +1,7 @@
 import http from 'node:http';
 import {
   ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType, Client, Events,
-  ApplicationFlags, GatewayIntentBits, MessageFlags, Partials, PermissionFlagsBits as P, REST, Routes, SlashCommandBuilder,
+  ApplicationFlags, GatewayIntentBits, MessageFlags, Partials, PermissionFlagsBits as P, REST, Routes,
 } from 'discord.js';
 import { readConfig } from './config.js';
 import { panelPayload, welcomePayload } from './panels.js';
@@ -9,8 +9,9 @@ import { Store } from './store.js';
 import { TicketService, UserError } from './tickets.js';
 import { VerificationService } from './verification.js';
 import { Logger, registerEventLogs } from './logging.js';
-import { MOD_PERMISSIONS, ModerationService, moderationCommands } from './moderation.js';
-import { ApplicationService, applicationCommand, applicationResetCommand } from './applications.js';
+import { MOD_PERMISSIONS, ModerationService } from './moderation.js';
+import { ApplicationService } from './applications.js';
+import { handlePrefixMessage } from './prefix.js';
 
 const config = readConfig();
 if (!config.messageContentEnabled && process.env.ENABLE_MESSAGE_CONTENT !== 'false') {
@@ -30,7 +31,11 @@ const logger = new Logger(client, config, store);
 const moderation = new ModerationService(config, store, logger);
 const applications = new ApplicationService(client, config, store, logger);
 registerEventLogs(client, config, logger);
-client.on(Events.MessageCreate, message => { if (ready) void applications.onMessage(message); });
+client.on(Events.MessageCreate, async message => {
+  if (!ready || message.author.bot) return;
+  await applications.onMessage(message);
+  await handlePrefixMessage(message, { config, moderation, applications, publishPanel });
+});
 let applicationTimer;
 let publishing = false;
 let ready = false;
@@ -40,13 +45,6 @@ const server = http.createServer((request, response) => {
   response.end(JSON.stringify({ bot: '.revisonary', ready: ready && client.isReady() }));
 }).listen(config.port, '0.0.0.0');
 server.on('error', error => { console.error('Health endpoint failed:', error.message); process.exit(1); });
-
-const setup = new SlashCommandBuilder().setName('setup')
-  .setDescription('Post or update the .revisonary verification, dashboard and careers panels.')
-  .setDefaultMemberPermissions(P.Administrator)
-  .addStringOption(option => option.setName('panel').setDescription('Which panel to publish')
-    .addChoices({ name: 'All panels', value: 'all' }, { name: 'Verification', value: 'verification' },
-      { name: 'Dashboard', value: 'dashboard' }, { name: 'Careers', value: 'careers' }));
 
 async function publishPanel(guild, kind) {
   const channelId = kind === 'verification' ? config.verificationChannelId : kind === 'careers' ? config.careersChannelId : config.dashboardChannelId;
@@ -74,22 +72,19 @@ async function publishPanel(guild, kind) {
 
 client.once(Events.ClientReady, async () => {
   try {
-    const verificationChannel = await client.channels.fetch(config.verificationChannelId);
-    if (!verificationChannel?.guildId) throw new Error('The bot cannot access the configured verification channel. Invite it to the server and allow View Channel.');
-    if (config.guildId && config.guildId !== verificationChannel.guildId) throw new Error('GUILD_ID does not match the verification channel server.');
-    config.guildId = verificationChannel.guildId;
+    const supportChannel = await client.channels.fetch(config.dashboardChannelId);
+    if (!supportChannel?.guildId) throw new Error('The bot cannot access the configured support panel channel. Invite it to the server and allow View Channel.');
+    if (config.guildId && config.guildId !== supportChannel.guildId) throw new Error('GUILD_ID does not match the support panel channel server.');
+    config.guildId = supportChannel.guildId;
     const guild = await client.guilds.fetch(config.guildId);
     try {
       await applications.ensureReviewerAccess(guild);
       console.log(`Application reviewer access ready: ${config.applicationAdditionalReviewerRoleId}`);
     } catch (error) { console.error('Application reviewer channel access failed:', error.message); }
-    // Explicit user-requested reset; the persistent marker makes this run once only.
-    const applicationReset = await applications.resetAllOnce('2026-11-08-request-1');
-    console.log(`Application reset status: ${JSON.stringify(applicationReset)}`);
-    // Upsert our commands without removing any unrelated application commands.
-    for (const command of [setup, applicationCommand(), applicationResetCommand(), ...moderationCommands()]) await guild.commands.create(command.toJSON());
+    // Remove obsolete slash commands; all text commands now use the $ prefix.
+    await guild.commands.set([]);
     ready = true;
-    console.log(`Connected as ${client.user.tag}. Run /setup in your server to publish the panels.`);
+    console.log(`Connected as ${client.user.tag}. Run $setup support in your server to publish the support panel.`);
     console.log(`Message content logging: ${config.messageContentEnabled ? 'enabled' : 'metadata only; enable Message Content Intent and restart for content'}.`);
     logger.start();
     await logger.log('event', 'Bot online', { Bot: client.user.tag, 'Message content logging': config.messageContentEnabled });
