@@ -64,7 +64,7 @@ export class ModerationService {
     if (!actor.permissions.has(MOD_PERMISSIONS[name])) throw new UserError('You do not have the Discord permission required for this command.');
     const reasonText = options.getString('reason')?.trim() || 'No reason provided';
     const auditReason = `${user.id}: ${reasonText}`;
-    const log = (details = {}) => this.logger.log('mod', `/${name}`, { Moderator: user.id, Channel: channel.id, Reason: reasonText, ...details });
+    const log = (details = {}) => this.logger.log('mod', `${name}`, { Moderator: user.id, Channel: channel.id, Reason: reasonText, ...details });
     if (name === 'say') {
       const destination = options.getChannel('channel') || channel;
       if (destination.guildId !== guild.id || !destination.isTextBased()) throw new UserError('Choose a text channel in this server.');
@@ -113,7 +113,7 @@ export class ModerationService {
           try { await channel.permissionOverwrites.edit(guild.id, { SendMessages: false }, { reason: auditReason }); }
           catch (error) { delete this.store.data.channelLocks[channel.id]; this.store.save(); throw error; }
         } else {
-          if (!previous || previous.guildId !== guild.id) throw new UserError('There is no saved /lock setting to restore for this channel.');
+          if (!previous || previous.guildId !== guild.id) throw new UserError('There is no saved $lock setting to restore for this channel.');
           await channel.permissionOverwrites.edit(guild.id, { SendMessages: previous.sendMessages }, { reason: auditReason });
           delete this.store.data.channelLocks[channel.id];
           this.store.save();
@@ -160,6 +160,6 @@ export class ModerationService {
       await targetMember.ban({ reason: auditReason, deleteMessageSeconds: 0 });
     }
     await log({ Member: targetUser.id, ...(name === 'timeout' ? { Minutes: options.getInteger('minutes', true) } : {}) });
-    return `/${name} completed for <@${targetUser.id}>.`;
+    return `${name} completed for <@${targetUser.id}>.`;
   }
 }

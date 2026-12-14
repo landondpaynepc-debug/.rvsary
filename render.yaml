@@ -21,7 +21,7 @@ services:
       - key: GUILD_ID
         value: ""
       - key: SUPPORT_ROLE_ID
-        value: "1491987441702142074"
+        value: "1581926375667798026"
       - key: UNVERIFIED_ROLE_ID
         value: "1492018455359127643"
       - key: VERIFIED_ROLE_ID
@@ -31,8 +31,8 @@ services:
       - key: VERIFICATION_CHANNEL_ID
         value: "1503856051232182294"
       - key: DASHBOARD_CHANNEL_ID
-        value: "1492006832779165756"
+        value: "1581926586909855784"
       - key: TICKET_DESTINATION_ID
-        value: "1568501776125009984"
+        value: "1581926942633107516"
       - key: WELCOME_CHANNEL_ID
         value: "1492026750329163776"
