@@ -7,7 +7,7 @@ export const TRACKS = { support: 'Support Staff', management: 'Management+', des
 export const SPECIALTIES = { gfx: 'GFX', vfx: 'VFX', discord: 'Discord Services' };
 export const QUESTIONS = {
   support: [
-    'Why do you want to join .revisonary as Support Staff?',
+    'Why do you want to join .revisionary as Support Staff?',
     'What customer support or Discord moderation experience do you have?',
     'A client is upset about a delayed order. How would you handle their ticket?',
     'When would you escalate a ticket to management, and what information would you include?',
@@ -178,7 +178,7 @@ export class ApplicationService {
         await this.logger.log('application', 'Application started', { Applicant: user.id, Team: TRACKS[track], Application: app.id });
       }
       try {
-        await user.send({ content: `**.revisonary — ${TRACKS[app.track]} application**\nReply to each question here, up to 800 characters per answer. Your answers are saved and sent to the review team when you submit. Do not include passwords or private personal information. Type **cancel** to stop or **resume** to repeat the current question.`, allowedMentions: { parse: [] } });
+        await user.send({ content: `**.revisionary — ${TRACKS[app.track]} application**\nReply to each question here, up to 800 characters per answer. Your answers are saved and sent to the review team when you submit. Do not include passwords or private personal information. Type **cancel** to stop or **resume** to repeat the current question.`, allowedMentions: { parse: [] } });
         await this.prompt(user, app);
       } catch { throw new UserError('I could not send your questions. Enable DMs from this server, then use /apply again to resume.'); }
       return `Check your DMs for your ${TRACKS[app.track]} application.`;
@@ -305,7 +305,7 @@ export class ApplicationService {
       const user = await this.client.users.fetch(app.userId);
       await user.send({ embeds: [new EmbedBuilder().setColor(app.status === 'accepted' ? 0x4bb987 : 0xe15b64)
         .setTitle(`Your ${TRACKS[app.track]} application was ${app.status}`)
-        .setDescription(`**.revisonary**\n\n**Reason:** ${app.reason}${app.status === 'accepted' ? '\n\nYour team roles have been added. Welcome to the team!' : '\n\nThank you for applying.'}`)
+        .setDescription(`**.revisionary**\n\n**Reason:** ${app.reason}${app.status === 'accepted' ? '\n\nYour team roles have been added. Welcome to the team!' : '\n\nThank you for applying.'}`)
         .setFooter({ text: `Application ${app.id}` })], allowedMentions: { parse: [] } });
       app.notificationStatus = 'sent'; app.reviewNeedsUpdate = true;
     } catch (error) {
@@ -362,7 +362,7 @@ export class ApplicationService {
     if ((interaction.isChatInputCommand() && interaction.commandName === 'reset-applications')
       || interaction.customId?.startsWith('rv:app-reset:')) return this.handleReset(interaction);
     if (interaction.isChatInputCommand() && interaction.commandName === 'apply' || interaction.customId === 'rv:apply') {
-      if (interaction.guildId !== this.config.guildId) throw new UserError('Apply from the .revisonary server.');
+      if (interaction.guildId !== this.config.guildId) throw new UserError('Apply from the .revisionary server.');
       await interaction.deferReply({ flags: MessageFlags.Ephemeral });
       const team = interaction.isChatInputCommand() ? interaction.options.getString('team', true) : interaction.values[0];
       await interaction.editReply(await this.begin(interaction.user, team)); return true;
@@ -405,7 +405,7 @@ export class ApplicationService {
     return true;
   }
   async handleReset(interaction) {
-    if (interaction.guildId !== this.config.guildId) throw new UserError('Use this command in the .revisonary server.');
+    if (interaction.guildId !== this.config.guildId) throw new UserError('Use this command in the .revisionary server.');
     const command = interaction.isChatInputCommand();
     if (command) await interaction.deferReply({ flags: MessageFlags.Ephemeral });
     else await interaction.deferUpdate();
