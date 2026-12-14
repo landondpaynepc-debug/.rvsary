@@ -42,7 +42,7 @@ let ready = false;
 
 const server = http.createServer((request, response) => {
   response.writeHead(ready && client.isReady() ? 200 : 503, { 'Content-Type': 'application/json' });
-  response.end(JSON.stringify({ bot: '.revisonary', ready: ready && client.isReady() }));
+  response.end(JSON.stringify({ bot: '.revisionary', ready: ready && client.isReady() }));
 }).listen(config.port, '0.0.0.0');
 server.on('error', error => { console.error('Health endpoint failed:', error.message); process.exit(1); });
 
