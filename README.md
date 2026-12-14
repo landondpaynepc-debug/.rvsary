@@ -1,6 +1,6 @@
-# .revisonary Discord bot
+# .revisionary Discord bot
 
-Verification, a support dashboard, private tickets, and automatic welcome messages, styled after your screenshots. The spelling **.revisonary** follows your request.
+Verification, a support dashboard, private tickets, and automatic welcome messages, styled after your screenshots. The spelling **.revisionary** follows your request.
 
 ## Your channels
 
@@ -22,7 +22,7 @@ Staff role **`1491987441702142074`** is configured for all three support options
 ## First-time setup
 
 1. Install Node.js 24.22.1 or a newer Node.js 24 release.
-2. Create/select your application in the [Discord Developer Portal](https://discord.com/developers/applications). Set the bot's display name to **.revisonary** and upload your logo there. The code does not change the account's name or avatar.
+2. Create/select your application in the [Discord Developer Portal](https://discord.com/developers/applications). Set the bot's display name to **.revisionary** and upload your logo there. The code does not change the account's name or avatar.
 3. On the application's **Bot** page, enable **Server Members Intent**. This is required for welcome messages. Message Content Intent is not required.
 4. Invite the application with the **bot** and **applications.commands** scopes. Give it View Channels, Send Messages, Read Message History, Attach Files, Embed Links, Manage Channels, and Manage Roles. For text-channel tickets, also give it Create Private Threads, Send Messages in Threads, and Manage Threads. Channel-level overrides must allow the same relevant permissions. Administrator is not required for the bot.
 5. Copy `.env.example` to `.env`. Fill in `DISCORD_TOKEN`. The staff role is already configured; leave `GUILD_ID` empty to detect the server automatically. Enter the token only in this local file or Render's secret environment field; do not paste it in chat or upload `.env` to GitHub.
