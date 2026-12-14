@@ -68,7 +68,7 @@ export class TicketService {
         }
         channel = await guild.channels.create({
           name, type: ChannelType.GuildText, parent: destination.id,
-          topic: `.revisonary | ${SUPPORT_TYPES[type].label} | Owner: ${user.id}`,
+          topic: `.revisionary | ${SUPPORT_TYPES[type].label} | Owner: ${user.id}`,
           permissionOverwrites: privateOverwrites(guild.id, me.id, user.id, role.id),
           reason: `Support ticket requested by ${user.id}`,
         });
@@ -117,7 +117,7 @@ export class TicketService {
 
   async authorize(interaction, staffOnly = false) {
     const ticket = this.store.data.tickets[interaction.channelId];
-    if (!ticket || ticket.guildId !== interaction.guildId || ticket.deletedAt) throw new UserError('This is not a tracked .revisonary ticket.');
+    if (!ticket || ticket.guildId !== interaction.guildId || ticket.deletedAt) throw new UserError('This is not a tracked .revisionary ticket.');
     // Recheck current membership for destructive actions, including stale confirmation buttons.
     const member = await interaction.guild.members.fetch({ user: interaction.user.id, force: true });
     if (!(staffOnly ? canManage(member, ticket) : canClose(member, ticket))) {
