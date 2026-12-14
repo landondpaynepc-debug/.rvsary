@@ -8,8 +8,8 @@ const resetPrompts = new Map();
 
 function moderationOptions(message, command, args) {
   const mention = message.mentions.users.first() ?? null;
-  const restAfterMention = mention ? args.join(' ').replace(/<@!?\\d+>/, '').trim() : args.join(' ').trim();
-  const reasonStart = command === 'timeout' ? restAfterMention.replace(/^\\d+\\s*/, '') : restAfterMention;
+  const restAfterMention = mention ? args.join(' ').replace(/<@!?\d+>/, '').trim() : args.join(' ').trim();
+  const reasonStart = command === 'timeout' ? restAfterMention.replace(/^\d+\s*/, '') : restAfterMention;
   const channelMention = message.mentions.channels.first() ?? null;
   const clearContains = args.find(value => value.startsWith('contains='))?.slice(9) ?? null;
   const clearReason = args.find(value => value.startsWith('reason='))?.slice(7) ?? null;
@@ -19,11 +19,11 @@ function moderationOptions(message, command, args) {
         : command === 'clear' ? clearReason : command === 'say' ? null : reasonStart || null;
       if (name === 'user-id') return command === 'unban' ? args[0] ?? null : null;
       if (name === 'contains') return clearContains;
-      if (name === 'message') return command === 'say' ? args.filter(value => !/^<#\\d+>$/.test(value)).join(' ').trim() || null : null;
+      if (name === 'message') return command === 'say' ? args.filter(value => !/^<#\d+>$/.test(value)).join(' ').trim() || null : null;
       return null;
     },
     getInteger(name) {
-      const raw = name === 'minutes' ? restAfterMention.match(/^\\d+/)?.[0]
+      const raw = name === 'minutes' ? restAfterMention.match(/^\d+/)?.[0]
         : name === 'amount' || name === 'seconds' ? args[0] : null;
       const value = Number(raw);
       return Number.isInteger(value) ? value : null;
@@ -50,7 +50,7 @@ export function informationPayload(config, guildId) {
 
 export async function handlePrefixMessage(message, { config, moderation, applications, publishPanel }) {
   if (!message.guild || message.author.bot || !message.content.startsWith(PREFIX)) return false;
-  const tokens = message.content.slice(PREFIX.length).trim().split(/\\s+/);
+  const tokens = message.content.slice(PREFIX.length).trim().split(/\s+/);
   const command = (tokens.shift() || '').toLowerCase();
   const args = tokens;
   if (!command) return false;
@@ -65,7 +65,7 @@ export async function handlePrefixMessage(message, { config, moderation, applica
         '$apply <support|management|design> — start or resume an application',
         '$reset-applications [confirm] — clear application records (authorized staff)',
         ...MOD_COMMANDS.map(name => '$' + name),
-      ].join('\\n'));
+      ].join('\n'));
     }
     if (['information', 'info'].includes(command)) {
       await message.channel.send(informationPayload(config, message.guild.id));
