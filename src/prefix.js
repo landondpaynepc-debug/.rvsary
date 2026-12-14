@@ -37,14 +37,20 @@ export function informationPayload(client) {
   const icon = client.user?.displayAvatarURL({ extension: 'png', size: 128 });
   const embed = new EmbedBuilder().setColor(0x596bff)
     .setAuthor({ name: '.revisionary  •  COMMUNITY UPDATE', ...(icon ? { iconURL: icon } : {}) })
-    .setTitle('We’re back—better than ever.')
-    .setDescription('After a quiet stretch, .revisionary is returning with fresh energy, a sharper vision, and a renewed creative spirit.')
-    .addFields(
-      { name: 'A fresh start', value: 'Behind the scenes, we’ve been rebuilding the experience and refining the details that make this community feel like .revisionary.' , inline: true },
-      { name: 'What’s ahead', value: 'New ideas, renewed creativity, and more to share as we open the next chapter—thoughtfully built and better than ever.', inline: true },
-      { name: 'To everyone who waited', value: 'Thank you for giving us the time to get this right. Whether you’ve been here from the beginning or just joined, we’re glad you’re part of what comes next.' },
-    )
-    .setFooter({ text: 'THE .REVISIONARY TEAM  •  THE NEXT CHAPTER STARTS NOW' })
+    .setTitle('INFORMATION')
+    .setDescription([
+      'We are pleased to announce that the server is officially returning.',
+      '',
+      'After a period of temporary inactivity, we have taken the time to carefully restructure and improve multiple aspects of the community. This return is not simply a reactivation — it is a deliberate upgrade focused on stability, organization, and long-term quality.',
+      '',
+      'Over the past weeks, significant effort has been invested into refining the server’s foundation. Channels have been reorganized for clearer navigation, moderation systems have been strengthened, and overall performance and user experience have been prioritized. The goal has been to create a more reliable, professional, and welcoming environment for every member.',
+      '',
+      'Moving forward, you can expect a more consistent presence, higher standards of communication, and a renewed commitment to maintaining a structured and respectful community. Updates will continue to be rolled out thoughtfully, with quality taking precedence over rushed changes.',
+      '',
+      'We appreciate the patience of those who have remained with us during this transition. Your continued support is valued, and we look forward to rebuilding stronger together.',
+    ].join('\\n'))
+    .addFields({ name: '\u200b', value: '*Welcome back.*\\n*The next chapter begins now.*' })
+    .setFooter({ text: 'THE .REVISIONARY TEAM' })
     .setTimestamp();
   return { embeds: [embed], allowedMentions: { parse: [] } };
 }
@@ -75,7 +81,7 @@ export async function handlePrefixMessage(message, { config, moderation, applica
       try {
         const recent = await message.channel.messages.fetch({ limit: 50 });
         existing = recent.find(item => item.author.id === message.client.user.id
-          && item.embeds.some(embed => embed.title === 'Information' || embed.footer?.text?.startsWith('THE .REVISIONARY TEAM')));
+          && item.embeds.some(embed => embed.title === 'Information' || embed.title === 'INFORMATION' || embed.footer?.text?.startsWith('THE .REVISIONARY TEAM')));
       } catch {}
       if (existing) await existing.edit(payload);
       else await message.channel.send(payload);
