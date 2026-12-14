@@ -18,11 +18,11 @@ export function panelPayload(kind, config) {
   const box = new ContainerBuilder().addMediaGalleryComponents(
     new MediaGalleryBuilder().addItems(item => item
       .setURL(external || `attachment://${name}`)
-      .setDescription(`.revisonary — ${kind.toUpperCase()} — Design that builds brands.`)),
+      .setDescription(`.revisionary — ${kind.toUpperCase()} — Design that builds brands.`)),
   );
   if (kind === 'verification') {
     box.addTextDisplayComponents(text('**Verification**'), text(
-      'Welcome to **.revisonary**! Click **Verify** below to receive your verified role and gain access to the server. '
+      'Welcome to **.revisionary**! Click **Verify** below to receive your verified role and gain access to the server. '
       + 'Your new-member role will be removed automatically.',
     )).addSeparatorComponents(new SeparatorBuilder()).addSectionComponents(
       new SectionBuilder().addTextDisplayComponents(text('Verify using the button here:'))
@@ -30,7 +30,7 @@ export function panelPayload(kind, config) {
           .setLabel('Verify').setStyle(ButtonStyle.Secondary)),
     );
   } else if (kind === 'careers') {
-    box.addTextDisplayComponents(text('### Careers at .revisonary'), text(
+    box.addTextDisplayComponents(text('### Careers at .revisionary'), text(
       'Join our team! Choose **Support Staff**, **Management+**, or **Design Team** below. '
       + 'The bot will send your questions privately in DMs. Design applicants can choose GFX, VFX, Discord Services, or multiple specialties.\n\n'
       + 'Your answers go to our review team. You will receive the decision and reason by DM. Please enable DMs from this server.',
@@ -44,7 +44,7 @@ export function panelPayload(kind, config) {
     );
   } else {
     box.addTextDisplayComponents(text(
-      'Welcome to **.revisonary** — your go-to destination for premium, custom-made designs that truly stand out. '
+      'Welcome to **.revisionary** — your go-to destination for premium, custom-made designs that truly stand out. '
       + 'We bring a passion for creativity and a commitment to delivering top-tier results.\n\n'
       + '> **Place your order today and let us create something unforgettable.**',
     )).addSeparatorComponents(new SeparatorBuilder()).addActionRowComponents(
@@ -74,10 +74,10 @@ export function ticketPayload(ticket) {
     files: [new AttachmentBuilder(fileURLToPath(new URL('../assets/support.png', import.meta.url)), { name: 'support.png' })],
     allowedMentions: { parse: [] },
     components: [new ContainerBuilder().addMediaGalleryComponents(
-      new MediaGalleryBuilder().addItems(item => item.setURL('attachment://support.png').setDescription('.revisonary Support')),
+      new MediaGalleryBuilder().addItems(item => item.setURL('attachment://support.png').setDescription('.revisionary Support')),
     ).addTextDisplayComponents(
       text(`### ${SUPPORT_TYPES[ticket.type].label}`),
-      text(`Welcome <@${ticket.ownerId}>. Please describe what you need help with. A member of our team will assist you here.\n\n**.revisonary** • Design that builds brands.`),
+      text(`Welcome <@${ticket.ownerId}>. Please describe what you need help with. A member of our team will assist you here.\n\n**.revisionary** • Design that builds brands.`),
       text(`${status}\n${assigned}`),
     ).addSeparatorComponents(new SeparatorBuilder()).addActionRowComponents(
       new ActionRowBuilder().addComponents(...controls),
@@ -90,7 +90,7 @@ export function welcomePayload(member, config) {
     flags: MessageFlags.IsComponentsV2,
     allowedMentions: { parse: [], users: [member.id] },
     components: [new ContainerBuilder()
-      .addTextDisplayComponents(text(`Welcome <@${member.id}> to **.revisonary**! We hope you enjoy your stay.`))
+      .addTextDisplayComponents(text(`Welcome <@${member.id}> to **.revisionary**! We hope you enjoy your stay.`))
       .addActionRowComponents(new ActionRowBuilder().addComponents(
         new ButtonBuilder().setCustomId('rv:member-count').setLabel(`Members: ${member.guild.memberCount}`)
           .setStyle(ButtonStyle.Secondary).setDisabled(true),
