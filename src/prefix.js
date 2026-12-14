@@ -33,16 +33,19 @@ function moderationOptions(message, command, args) {
   };
 }
 
-export function informationPayload() {
-  const embed = new EmbedBuilder().setColor(0x111318).setTitle('Information')
-    .setDescription('**.revisionary**  /  COMMUNITY INFORMATION DESK')
+export function informationPayload(client) {
+  const icon = client.user?.displayAvatarURL({ extension: 'png', size: 128 });
+  const embed = new EmbedBuilder().setColor(0x596bff)
+    .setAuthor({ name: '.revisionary  •  COMMUNITY UPDATE', ...(icon ? { iconURL: icon } : {}) })
+    .setTitle('We’re back—better than ever.')
+    .setDescription('After a quiet stretch, .revisionary is returning with fresh energy, a sharper vision, and a renewed creative spirit.')
     .addFields(
-      { name: 'Hey! Welcome back to .revisionary.', value: 'We’re glad you’re here. After a quiet stretch, the community is returning with fresh energy and a new chapter ahead.' },
-      { name: 'A new chapter', value: 'We’ve been working behind the scenes to rebuild the experience, sharpen our vision, and bring new life to everything that makes .revisionary special.' },
-      { name: 'Coming back better than ever', value: 'We’re returning with renewed creativity, stronger ideas, and an even bigger commitment to making this community something worth being part of.' },
-      { name: 'Thank you for waiting', value: 'Your patience and belief in .revisionary mean a lot to us. Whether you’ve been here from the beginning or just joined, we’re grateful you’re here for what comes next.' },
-      { name: 'See you soon!', value: 'This is only the beginning. The next chapter starts now, and we can’t wait to share it with you.\n\n*The .revisionary Team*' },
-    ).setFooter({ text: '.revisionary' }).setTimestamp();
+      { name: 'A fresh start', value: 'Behind the scenes, we’ve been rebuilding the experience and refining the details that make this community feel like .revisionary.' , inline: true },
+      { name: 'What’s ahead', value: 'New ideas, renewed creativity, and more to share as we open the next chapter—thoughtfully built and better than ever.', inline: true },
+      { name: 'To everyone who waited', value: 'Thank you for giving us the time to get this right. Whether you’ve been here from the beginning or just joined, we’re glad you’re part of what comes next.' },
+    )
+    .setFooter({ text: 'THE .REVISIONARY TEAM  •  THE NEXT CHAPTER STARTS NOW' })
+    .setTimestamp();
   return { embeds: [embed], allowedMentions: { parse: [] } };
 }
 
@@ -67,12 +70,12 @@ export async function handlePrefixMessage(message, { config, moderation, applica
       ].join('\n'));
     }
     if (['information', 'info'].includes(command)) {
-      const payload = informationPayload();
+      const payload = informationPayload(message.client);
       let existing;
       try {
         const recent = await message.channel.messages.fetch({ limit: 50 });
         existing = recent.find(item => item.author.id === message.client.user.id
-          && item.embeds.some(embed => embed.title === 'Information'));
+          && item.embeds.some(embed => embed.title === 'Information' || embed.footer?.text?.startsWith('THE .REVISIONARY TEAM')));
       } catch {}
       if (existing) await existing.edit(payload);
       else await message.channel.send(payload);
