@@ -59,8 +59,8 @@ export async function handlePrefixMessage(message, { config, moderation, applica
       return send([
         '**.revisionary commands**',
         '$information — view the community information desk',
-        '$setup support — publish or refresh the support panel (administrator)
-        '$supportpanel — publish or refresh the support panel (administrator)',',
+        '$setup support — publish or refresh the support panel (administrator)',
+        '$supportpanel — publish or refresh the support panel (administrator)',
         '$apply <support|management|design> — start or resume an application',
         '$reset-applications [confirm] — clear application records (authorized staff)',
         ...MOD_COMMANDS.map(name => '$' + name),
