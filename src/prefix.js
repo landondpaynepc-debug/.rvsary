@@ -1,4 +1,4 @@
-import { EmbedBuilder, PermissionFlagsBits as P } from 'discord.js';
+import { ContainerBuilder, MediaGalleryBuilder, MessageFlags, PermissionFlagsBits as P, TextDisplayBuilder } from 'discord.js';
 import { canResetApplications } from './applications.js';
 import { UserError } from './tickets.js';
 
@@ -33,29 +33,32 @@ function moderationOptions(message, command, args) {
   };
 }
 
-export function informationPayload(client) {
-  const icon = client.user?.displayAvatarURL({ extension: 'png', size: 128 });
-  const embed = new EmbedBuilder().setColor(0xd4ad65)
-    .setAuthor({ name: '.REVISIONARY  /  COMMUNITY INFORMATION DESK', ...(icon ? { iconURL: icon } : {}) })
-    .setTitle('Information')
-    .setDescription([
-      '**We are pleased to announce that the server is officially returning.**',
-      '',
-      'After a period of temporary inactivity, we have taken the time to carefully restructure and improve multiple aspects of the community. This return is not simply a reactivation — it is a deliberate upgrade focused on stability, organization, and long-term quality.',
-      '',
-      'Over the past weeks, significant effort has been invested into refining the server’s foundation. Channels have been reorganized for clearer navigation, moderation systems have been strengthened, and overall performance and user experience have been prioritized. The goal has been to create a more reliable, professional, and welcoming environment for every member.',
-      '',
-      'Moving forward, you can expect a more consistent presence, higher standards of communication, and a renewed commitment to maintaining a structured and respectful community. Updates will continue to be rolled out thoughtfully, with quality taking precedence over rushed changes.',
-      '',
-      'We appreciate the patience of those who have remained with us during this transition. Your continued support is valued, and we look forward to rebuilding stronger together.',
-      '',
-      '*Welcome back.*',
-      '*The next chapter begins now.*',
-    ].join('\n'))
-    .setImage('https://raw.githubusercontent.com/landondpaynepc-debug/.rvsary/main/assets/revisionary-banner.jpg')
-    .setFooter({ text: 'THE .REVISIONARY TEAM', ...(icon ? { iconURL: icon } : {}) })
-    .setTimestamp();
-  return { embeds: [embed], allowedMentions: { parse: [] } };
+export function informationPayload() {
+  const banner = 'https://raw.githubusercontent.com/landondpaynepc-debug/.rvsary/main/assets/revisionary-banner.jpg';
+  const text = [
+    '# Information',
+    '**.REVISIONARY  /  COMMUNITY INFORMATION DESK**',
+    '',
+    '**We are pleased to announce that the server is officially returning.**',
+    '',
+    'After a period of temporary inactivity, we have taken the time to carefully restructure and improve multiple aspects of the community. This return is not simply a reactivation — it is a deliberate upgrade focused on stability, organization, and long-term quality.',
+    '',
+    'Over the past weeks, significant effort has been invested into refining the server’s foundation. Channels have been reorganized for clearer navigation, moderation systems have been strengthened, and overall performance and user experience have been prioritized. The goal has been to create a more reliable, professional, and welcoming environment for every member.',
+    '',
+    'Moving forward, you can expect a more consistent presence, higher standards of communication, and a renewed commitment to maintaining a structured and respectful community. Updates will continue to be rolled out thoughtfully, with quality taking precedence over rushed changes.',
+    '',
+    'We appreciate the patience of those who have remained with us during this transition. Your continued support is valued, and we look forward to rebuilding stronger together.',
+    '',
+    '*Welcome back.*',
+    '*The next chapter begins now.*',
+    '',
+    '*The .revisionary Team*',
+  ].join('\\n');
+  const panel = new ContainerBuilder()
+    .setAccentColor(0xd4ad65)
+    .addMediaGalleryComponents(new MediaGalleryBuilder().addItems({ media: { url: banner }, description: '.revisionary banner' }))
+    .addTextDisplayComponents(new TextDisplayBuilder().setContent(text));
+  return { components: [panel], flags: MessageFlags.IsComponentsV2, allowedMentions: { parse: [] } };
 }
 
 export async function handlePrefixMessage(message, { config, moderation, applications, publishPanel }) {
@@ -81,15 +84,23 @@ export async function handlePrefixMessage(message, { config, moderation, applica
       ].join('\n'));
     }
     if (['information', 'info'].includes(command)) {
-      const payload = informationPayload(message.client);
+      const payload = informationPayload();
       let matches = [];
       try {
         const recent = await message.channel.messages.fetch({ limit: 50 });
         matches = [...recent.values()]
-          .filter(item => item.author.id === message.client.user.id && item.embeds.some(embed =>
-            (embed.title || '').trim().toLowerCase() === 'information'
-            || (embed.author?.name || '').toLowerCase().includes('community information desk')
-            || (embed.footer?.text || '').includes('THE .REVISIONARY TEAM')))
+          .filter(item => {
+            if (item.author.id !== message.client.user.id) return false;
+            const legacyEmbed = item.embeds.some(embed =>
+              (embed.title || '').trim().toLowerCase() === 'information'
+              || (embed.author?.name || '').toLowerCase().includes('community information desk')
+              || (embed.footer?.text || '').includes('THE .REVISIONARY TEAM'));
+            const componentPanel = item.components?.some(component => {
+              try { return JSON.stringify(component.toJSON?.() ?? component).includes('COMMUNITY INFORMATION DESK'); }
+              catch { return false; }
+            });
+            return legacyEmbed || componentPanel;
+          })
           .sort((left, right) => right.createdTimestamp - left.createdTimestamp);
       } catch {}
       if (matches.length) {
