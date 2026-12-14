@@ -49,10 +49,10 @@ export function informationPayload(client) {
       '',
       'We appreciate the patience of those who have remained with us during this transition. Your continued support is valued, and we look forward to rebuilding stronger together.',
       '',
-      '━━━━━━━━━━━━━━━━━━━━━━━━━━━━',
       '*Welcome back.*',
       '*The next chapter begins now.*',
     ].join('\\n'))
+    .setImage('https://raw.githubusercontent.com/landondpaynepc-debug/.rvsary/main/assets/revisionary-banner.jpg')
     .setFooter({ text: 'THE .REVISIONARY TEAM', ...(icon ? { iconURL: icon } : {}) })
     .setTimestamp();
   return { embeds: [embed], allowedMentions: { parse: [] } };
@@ -64,6 +64,8 @@ export async function handlePrefixMessage(message, { config, moderation, applica
   const command = (tokens.shift() || '').toLowerCase();
   const args = tokens;
   if (!command) return false;
+  const knownCommands = new Set(['help', 'information', 'info', 'setup', 'support-panel', 'supportpanel', 'apply', 'reset-applications', ...MOD_COMMANDS]);
+  if (knownCommands.has(command)) await message.delete().catch(() => {});
   const send = content => message.channel.send({ content, allowedMentions: { parse: [] } });
 
   try {
@@ -80,14 +82,20 @@ export async function handlePrefixMessage(message, { config, moderation, applica
     }
     if (['information', 'info'].includes(command)) {
       const payload = informationPayload(message.client);
-      let existing;
+      let matches = [];
       try {
         const recent = await message.channel.messages.fetch({ limit: 50 });
-        existing = recent.find(item => item.author.id === message.client.user.id
-          && item.embeds.some(embed => embed.title === 'Information' || embed.title === 'INFORMATION' || embed.footer?.text?.startsWith('THE .REVISIONARY TEAM')));
+        matches = [...recent.values()]
+          .filter(item => item.author.id === message.client.user.id && item.embeds.some(embed =>
+            (embed.title || '').trim().toLowerCase() === 'information'
+            || (embed.author?.name || '').toLowerCase().includes('community information desk')
+            || (embed.footer?.text || '').includes('THE .REVISIONARY TEAM')))
+          .sort((left, right) => right.createdTimestamp - left.createdTimestamp);
       } catch {}
-      if (existing) await existing.edit(payload);
-      else await message.channel.send(payload);
+      if (matches.length) {
+        await matches[0].edit(payload);
+        await Promise.allSettled(matches.slice(1).map(item => item.delete()));
+      } else await message.channel.send(payload);
       return true;
     }
     if (['setup', 'support-panel', 'supportpanel'].includes(command)) {
