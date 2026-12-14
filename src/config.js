@@ -21,7 +21,7 @@ export function readConfig(env = process.env) {
   if (!env.DISCORD_TOKEN?.trim()) throw new Error('Set DISCORD_TOKEN in .env or Render Environment.');
   const port = Number(env.PORT || 10000);
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('PORT must be 1–65535.');
-  const unverifiedRoleId = id('UNVERIFIED_ROLE_ID', '1492018455359127643');
+  const unverifiedRoleId = id('UNVERIFIED_ROLE_ID', '1581926962954375208');
   const verifiedRoleId = id('VERIFIED_ROLE_ID', '1491987224835784754');
   if (unverifiedRoleId === verifiedRoleId) throw new Error('The verified and unverified roles must be different.');
   return {

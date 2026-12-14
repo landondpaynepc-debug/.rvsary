@@ -33,18 +33,16 @@ function moderationOptions(message, command, args) {
   };
 }
 
-export function informationPayload(config, guildId) {
-  const support = config.dashboardChannelId ? 'Open <#' + config.dashboardChannelId + '> and choose the option that fits your request.'
-    : 'Use the support panel to open a private ticket.';
+export function informationPayload() {
   const embed = new EmbedBuilder().setColor(0x111318).setTitle('Information')
     .setDescription('**.revisionary**  /  COMMUNITY INFORMATION DESK')
     .addFields(
-      { name: 'Hey! Welcome to .revisionary.', value: 'We’re glad you’re here. Our team is here to help with design requests, order questions, and general support.' },
-      { name: 'Need help?', value: support },
-      { name: 'How support works', value: 'Choose a support type to create a private ticket. Please include the details our team needs, and a staff member will follow up there.' },
-      { name: 'Thanks for being here.', value: 'We appreciate your patience and support. Keep an eye on the server for updates from the team.' },
+      { name: 'Hey! Welcome back to .revisionary.', value: 'We’re glad you’re here. After a quiet stretch, the community is returning with fresh energy and a new chapter ahead.' },
+      { name: 'A new chapter', value: 'We’ve been working behind the scenes to rebuild the experience, sharpen our vision, and bring new life to everything that makes .revisionary special.' },
+      { name: 'Coming back better than ever', value: 'We’re returning with renewed creativity, stronger ideas, and an even bigger commitment to making this community something worth being part of.' },
+      { name: 'Thank you for waiting', value: 'Your patience and belief in .revisionary mean a lot to us. Whether you’ve been here from the beginning or just joined, we’re grateful you’re here for what comes next.' },
+      { name: 'See you soon!', value: 'This is only the beginning. The next chapter starts now, and we can’t wait to share it with you.\n\n*The .revisionary Team*' },
     ).setFooter({ text: '.revisionary' }).setTimestamp();
-  if (guildId && config.dashboardChannelId) embed.setURL('https://discord.com/channels/' + guildId + '/' + config.dashboardChannelId);
   return { embeds: [embed], allowedMentions: { parse: [] } };
 }
 
@@ -61,19 +59,28 @@ export async function handlePrefixMessage(message, { config, moderation, applica
       return send([
         '**.revisionary commands**',
         '$information — view the community information desk',
-        '$setup support — publish or refresh the support panel (administrator)',
+        '$setup support — publish or refresh the support panel (administrator)
+        '$supportpanel — publish or refresh the support panel (administrator)',',
         '$apply <support|management|design> — start or resume an application',
         '$reset-applications [confirm] — clear application records (authorized staff)',
         ...MOD_COMMANDS.map(name => '$' + name),
       ].join('\n'));
     }
     if (['information', 'info'].includes(command)) {
-      await message.channel.send(informationPayload(config, message.guild.id));
+      const payload = informationPayload();
+      let existing;
+      try {
+        const recent = await message.channel.messages.fetch({ limit: 50 });
+        existing = recent.find(item => item.author.id === message.client.user.id
+          && item.embeds.some(embed => embed.title === 'Information'));
+      } catch {}
+      if (existing) await existing.edit(payload);
+      else await message.channel.send(payload);
       return true;
     }
-    if (['setup', 'support-panel'].includes(command)) {
+    if (['setup', 'support-panel', 'supportpanel'].includes(command)) {
       if (!message.member.permissions.has(P.Administrator)) throw new UserError('Only administrators can publish the support panel.');
-      if (!['support', 'dashboard'].includes((args[0] || 'support').toLowerCase())) throw new UserError('Use $setup support to publish the support panel.');
+      if (!['support', 'dashboard'].includes((args[0] || 'support').toLowerCase())) throw new UserError('Use $supportpanel to publish the support panel.');
       const panel = await publishPanel(message.guild, 'dashboard');
       return send('Support panel ready: ' + panel);
     }

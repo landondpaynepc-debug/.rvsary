@@ -9,6 +9,7 @@ Discord.js bot for support tickets and community moderation. Prefix commands use
 | Support panel channel | `1581926586909855784` |
 | Ticket category | `1581926942633107516` |
 | Staff role | `1581926375667798026` |
+| New-member role | `1581926962954375208` |
 
 The panel offers General Support, Management Support, and Purchase Claim. Each member can have one open ticket at a time. Tickets are private text channels in the configured category. Staff can claim and close tickets; a closed ticket can be permanently deleted after a second confirmation.
 
@@ -21,6 +22,7 @@ The `$information` command posts a dark information embed signed by **.revisiona
 | `$help` | List bot commands |
 | `$information` | Post the community information embed |
 | `$setup support` | Publish the support panel (Administrator) |
+| `$supportpanel` | Publish or refresh the support panel (Administrator) |
 | `$apply support|management|design` | Start or resume an application in DMs |
 | `$reset-applications` | Request an application reset (authorized staff; requires confirmation) |
 | `$warn @member reason` | Save a warning and try to DM the member |

@@ -23,7 +23,7 @@ services:
       - key: SUPPORT_ROLE_ID
         value: "1581926375667798026"
       - key: UNVERIFIED_ROLE_ID
-        value: "1492018455359127643"
+        value: "1581926962954375208"
       - key: VERIFIED_ROLE_ID
         value: "1491987224835784754"
       - key: DATA_DIR
