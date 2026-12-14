@@ -51,7 +51,7 @@ export function informationPayload(client) {
       '',
       '*Welcome back.*',
       '*The next chapter begins now.*',
-    ].join('\\n'))
+    ].join('\n'))
     .setImage('https://raw.githubusercontent.com/landondpaynepc-debug/.rvsary/main/assets/revisionary-banner.jpg')
     .setFooter({ text: 'THE .REVISIONARY TEAM', ...(icon ? { iconURL: icon } : {}) })
     .setTimestamp();
